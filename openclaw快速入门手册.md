@@ -480,6 +480,72 @@ openclaw gateway restart
 openclaw gateway run
 ```
 
+### 6. 更新后网页控制端登录不上
+
+典型现象：
+
+- 网页控制端打开后停在登录页、连接失败，或者反复要求输入 token
+- 刚刚在网页控制端点过更新
+- `openclaw gateway status` 里能看到 `protocol mismatch`
+- 日志里出现 `client=openclaw-control-ui ... protocol mismatch`
+
+这通常是网页前端已经更新，但旧的 Gateway 进程没有真正重启，前后端版本不一致。
+
+先检查版本和连接状态：
+
+```sh
+openclaw --version
+openclaw gateway status --deep
+openclaw gateway health
+```
+
+如果看到 `CLI version` 和 `Gateway version` 不一致，或者 `Connectivity probe: failed` / `protocol mismatch`，直接重启 Gateway：
+
+```sh
+openclaw gateway restart
+```
+
+重启后再次检查：
+
+```sh
+openclaw gateway status --deep
+openclaw gateway health
+```
+
+正常时应该看到：
+
+```text
+CLI version: 2026.x.x
+Gateway version: 2026.x.x
+Connectivity probe: ok
+Gateway Health
+OK
+```
+
+然后重新生成网页控制端登录地址：
+
+```sh
+openclaw dashboard --no-open
+```
+
+这个命令会把带 token 的 Dashboard URL 复制到剪贴板，直接粘贴到浏览器打开即可。
+
+新版控制端可能还会提示“需要设备配对”。如果页面提示类似：
+
+```text
+需要设备配对
+批准此请求：openclaw devices approve <request-id>
+```
+
+在终端查看并批准：
+
+```sh
+openclaw devices list
+openclaw devices approve <request-id>
+```
+
+批准后回到网页控制端，点“连接”或刷新页面。
+
 ## 十一、建议的新手路线
 
 第一次使用时，建议按这个顺序走：
